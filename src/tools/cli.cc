@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "client/client.h"
+#include "common/json.h"
 
 namespace {
 
@@ -88,12 +89,25 @@ int main(int argc, char** argv) {
     return Report(s);
   }
   if (command == "status" && args.size() == 1) {
+    std::printf("%-22s %-13s %6s %12s %12s %10s\n", "NODE", "ROLE", "TERM", "COMMITTED", "APPLIED",
+                "TABLES");
     for (const auto& e : endpoints) {
+      const std::string address = e.host + ":" + std::to_string(e.http_port);
       strata::net::HttpClient http(e.host, e.http_port);
       strata::net::HttpClient::Reply reply;
-      const strata::Status s = http.Do("GET", "/v1/status", {}, "", 1000, &reply);
-      std::printf("%s:%u %s\n", e.host.c_str(), e.http_port,
-                  s.ok() ? reply.body.c_str() : "unreachable");
+      strata::JsonValue status;
+      if (!http.Do("GET", "/v1/status", {}, "", 1000, &reply).ok() ||
+          !strata::ParseJson(reply.body, &status)) {
+        std::printf("%-22s unreachable\n", address.c_str());
+        continue;
+      }
+      double table_bytes = 0;
+      for (const auto& level : status["storage"]["levels"].array) {
+        table_bytes += level["bytes"].number;
+      }
+      std::printf("%-22s %-13s %6.0f %12.0f %12.0f %7.1f MB\n", address.c_str(),
+                  status["role"].string.c_str(), status["term"].number, status["commit"].number,
+                  status["applied"].number, table_bytes / 1e6);
     }
     return 0;
   }

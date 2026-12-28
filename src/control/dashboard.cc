@@ -37,7 +37,7 @@ std::string Seconds(int64_t ms) {
 Dashboard::Dashboard(LocalCluster* cluster, int clients, int initial_rate)
     : cluster_(cluster), client_(cluster->endpoints(), 5000) {
   workload_ = std::make_unique<Workload>(cluster->endpoints(), clients, [this](int64_t ms) {
-    AddEvent("stall", "Writes were on hold for " + std::to_string(ms) + " ms");
+    AddEvent("stall", "Writes were on hold for " + Seconds(ms));
   });
   workload_->SetRate(initial_rate);
   poller_ = std::thread(&Dashboard::PollLoop, this);
@@ -271,6 +271,17 @@ void Dashboard::HandleNode(const std::string& rest, net::HttpResponse* response)
     cluster_->Kill(id);
     AddEvent("kill", name + (was_leader ? ", the leader," : "") + " was killed with SIGKILL");
   } else if (action == "start") {
+    {
+      // Measured from here, because a restarted node can catch up between two polls.
+      std::lock_guard lock(mu_);
+      NodeView& n = nodes_[id];
+      if (!n.running) {
+        n.catching_up = true;
+        n.returned_at_ms = WallMillis();
+        n.returned_with = n.applied;
+        n.snapshots_before = 0;
+      }
+    }
     s = cluster_->Start(id);
     if (s.ok()) AddEvent("start", name + " was started again");
   } else if (action == "isolate" || action == "rejoin") {

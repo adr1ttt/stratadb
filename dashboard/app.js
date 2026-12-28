@@ -47,6 +47,7 @@ function compact(n) {
 
 function milliseconds(n) {
   if (n === 0) return '0 ms';
+  if (n >= 1000) return `${+(n / 1000).toFixed(1)} s`;
   return n >= 10 ? `${integer.format(n)} ms` : `${n.toFixed(1)} ms`;
 }
 
