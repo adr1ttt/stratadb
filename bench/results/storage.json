@@ -1,0 +1,17 @@
+{
+  "entries": 5000000,
+  "rounds": 3,
+  "workloads": [
+    {"id": "fillseq", "label": "Sequential insert", "stratadb": {"ops": 1098188, "p50_us": 0.83, "p99_us": 2.57}, "rocksdb": {"ops": 585085, "p50_us": 1.39, "p99_us": 4.51}},
+    {"id": "fillrandom", "label": "Random insert", "stratadb": {"ops": 408830, "p50_us": 2.24, "p99_us": 6.24}, "rocksdb": {"ops": 282235, "p50_us": 3.34, "p99_us": 8.73}},
+    {"id": "overwrite", "label": "Random overwrite", "stratadb": {"ops": 398123, "p50_us": 2.32, "p99_us": 6.46}, "rocksdb": {"ops": 318916, "p50_us": 2.90, "p99_us": 8.09}},
+    {"id": "readrandom", "label": "Random read", "stratadb": {"ops": 177552, "p50_us": 5.49, "p99_us": 12.81}, "rocksdb": {"ops": 169235, "p50_us": 5.52, "p99_us": 17.66}},
+    {"id": "readrandom4", "label": "Random read, 4 threads", "stratadb": {"ops": 572149, "p50_us": 6.08, "p99_us": 24.68}, "rocksdb": {"ops": 550518, "p50_us": 6.24, "p99_us": 24.54}},
+    {"id": "readmissing", "label": "Read of missing keys", "stratadb": {"ops": 1540555, "p50_us": 0.52, "p99_us": 6.77}, "rocksdb": {"ops": 850007, "p50_us": 0.93, "p99_us": 7.86}},
+    {"id": "scan100", "label": "Seek and read 100 entries", "stratadb": {"ops": 25755, "p50_us": 38.37, "p99_us": 71.57}, "rocksdb": {"ops": 14724, "p50_us": 62.54, "p99_us": 122.57}},
+    {"id": "readwhilewriting", "label": "Random read, 3 threads, during writes", "stratadb": {"ops": 327646, "p50_us": 8.34, "p99_us": 28.13}, "rocksdb": {"ops": 295435, "p50_us": 9.22, "p99_us": 31.16}},
+    {"id": "fillsync", "label": "Durable insert, 1 thread", "stratadb": {"ops": 11523, "p50_us": 66.24, "p99_us": 310.66}, "rocksdb": {"ops": 9627, "p50_us": 79.36, "p99_us": 479.26}},
+    {"id": "fillsync16", "label": "Durable insert, 16 threads", "stratadb": {"ops": 36900, "p50_us": 397.32, "p99_us": 1215.81}, "rocksdb": {"ops": 33841, "p50_us": 421.08, "p99_us": 1335.08}}
+  ],
+  "write_amplification": {"stratadb": 3.01, "rocksdb": 2.53}
+}
