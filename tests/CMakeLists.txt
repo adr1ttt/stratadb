@@ -17,3 +17,4 @@ endfunction()
 
 strata_test(storage_test strata_storage)
 strata_test(crash_test strata_storage)
+strata_test(raft_test strata_raft)

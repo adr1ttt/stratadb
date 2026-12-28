@@ -37,7 +37,16 @@ add_library(strata_storage STATIC
 target_include_directories(strata_storage PUBLIC src)
 target_link_libraries(strata_storage PUBLIC Threads::Threads)
 
+add_library(strata_raft STATIC
+  src/raft/raft.cc
+  src/raft/types.cc)
+target_link_libraries(strata_raft PUBLIC strata_storage)
+
 if(STRATA_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
+endif()
+
+if(STRATA_BUILD_BENCH)
+  add_subdirectory(bench)
 endif()
