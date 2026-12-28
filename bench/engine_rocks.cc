@@ -41,9 +41,7 @@ class RocksEngine final : public Engine {
     t.block_cache = rocksdb::NewLRUCache(kCacheBytes);
     t.filter_policy.reset(rocksdb::NewBloomFilterPolicy(kBloomBits));
     o.table_factory.reset(rocksdb::NewBlockBasedTableFactory(t));
-    rocksdb::DB* raw;
-    Check(rocksdb::DB::Open(o, dir, &raw));
-    db_.reset(raw);
+    Check(rocksdb::DB::Open(o, dir, &db_));
   }
 
   void Put(std::string_view key, std::string_view value, bool sync) override {

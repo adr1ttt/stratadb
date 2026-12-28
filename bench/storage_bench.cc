@@ -42,7 +42,9 @@ struct Result {
   double p99_us = 0;
 };
 
-void MakeKey(uint64_t n, char* out) { std::snprintf(out, 17, "%016llu", (unsigned long long)n); }
+void MakeKey(uint64_t n, char* out) {
+  std::snprintf(out, 17, "%016llu", static_cast<unsigned long long>(n % 10'000'000'000));
+}
 
 // Values are slices of a random buffer, so nothing in the pipeline can exploit repetition.
 class Values {

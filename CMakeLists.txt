@@ -10,7 +10,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 option(STRATA_BUILD_TESTS "Build the test suite" ON)
-option(STRATA_BUILD_BENCH "Build the RocksDB comparison (needs librocksdb-dev)" OFF)
+option(STRATA_BUILD_BENCH "Build the RocksDB comparison (needs a RocksDB 11 install)" OFF)
 set(STRATA_SANITIZE "" CACHE STRING "Sanitizers to enable, e.g. address,undefined or thread")
 
 add_compile_options(-Wall -Wextra -Wpedantic -Wshadow -Wno-missing-field-initializers)
