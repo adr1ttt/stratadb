@@ -1,0 +1,9 @@
+#pragma once
+
+namespace strata::control {
+
+inline constexpr char kIndexHtml[] = R"~~~~(@STRATA_INDEX_HTML@)~~~~";
+inline constexpr char kStyleCss[] = R"~~~~(@STRATA_STYLE_CSS@)~~~~";
+inline constexpr char kAppJs[] = R"~~~~(@STRATA_APP_JS@)~~~~";
+
+}  // namespace strata::control

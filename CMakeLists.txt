@@ -64,15 +64,36 @@ target_link_libraries(stratad PRIVATE strata_server)
 add_executable(strata src/tools/cli.cc)
 target_link_libraries(strata PRIVATE strata_net)
 
-add_library(strata_control STATIC src/control/cluster.cc)
+# The dashboard is compiled into the binary, so there are no files to ship next to it.
+foreach(asset IN ITEMS index.html style.css app.js)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS dashboard/${asset})
+endforeach()
+file(READ dashboard/index.html STRATA_INDEX_HTML)
+file(READ dashboard/style.css STRATA_STYLE_CSS)
+file(READ dashboard/app.js STRATA_APP_JS)
+configure_file(src/control/assets.h.in generated/control/assets.h @ONLY)
+
+add_library(strata_control STATIC
+  src/control/cluster.cc
+  src/control/dashboard.cc
+  src/control/workload.cc)
+target_include_directories(strata_control PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
 target_link_libraries(strata_control PUBLIC strata_net)
 
 add_library(strata_verify STATIC src/verify/linearizability.cc)
 target_include_directories(strata_verify PUBLIC src)
 
+add_executable(strata-demo src/control/main.cc)
+target_link_libraries(strata-demo PRIVATE strata_control)
+add_dependencies(strata-demo stratad)
+
 add_executable(strata-chaos src/tools/chaos.cc)
 target_link_libraries(strata-chaos PRIVATE strata_control strata_verify)
 add_dependencies(strata-chaos stratad)
+
+add_executable(strata-cluster-bench src/tools/cluster_bench.cc)
+target_link_libraries(strata-cluster-bench PRIVATE strata_control)
+add_dependencies(strata-cluster-bench stratad)
 
 if(STRATA_BUILD_TESTS)
   enable_testing()

@@ -20,6 +20,8 @@ constexpr char kUsage[] =
     "  --heartbeat-ticks N    heartbeat interval in ticks (default 2)\n"
     "  --log-retention N      log entries kept for lagging followers (default 20000)\n"
     "  --memtable-mb N        memtable size (default 64)\n"
+    "  --table-mb N           target size of one table file (default 64)\n"
+    "  --level1-mb N          size limit of level 1 (default 256)\n"
     "  --cache-mb N           block cache size (default 64)\n"
     "  --allow-faults         enable the fault injection endpoints\n"
     "  --exit-with-parent     stop when the parent process goes away\n";
@@ -64,6 +66,8 @@ int main(int argc, char** argv) {
       flags.Int("log-retention", static_cast<int64_t>(options.log_retention)));
   options.storage.memtable_size = static_cast<size_t>(flags.Int("memtable-mb", 64)) << 20;
   options.storage.block_cache_size = static_cast<size_t>(flags.Int("cache-mb", 64)) << 20;
+  options.storage.target_file_size = static_cast<uint64_t>(flags.Int("table-mb", 64)) << 20;
+  options.storage.level1_size = static_cast<uint64_t>(flags.Int("level1-mb", 256)) << 20;
   const bool allow_faults = flags.Bool("allow-faults");
   const bool exit_with_parent = flags.Bool("exit-with-parent");
   if (!ParsePeers(flags.Str("peers", ""), &options.peers) || options.data_dir.empty() ||
