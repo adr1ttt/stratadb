@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gcc
+            cxx: g++
+          - name: clang
+            cxx: clang++
+          - name: address and undefined behaviour sanitizers
+            cxx: clang++
+            sanitize: address,undefined
+          - name: thread sanitizer
+            cxx: g++
+            sanitize: thread
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build libgtest-dev
+      - run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+          -DSTRATA_SANITIZE=${{ matrix.sanitize }}
+      - run: ninja -C build
+      - run: ctest --test-dir build --output-on-failure -j 4
+      - name: Kill and partition a real cluster
+        run: ./build/strata-chaos --seconds 20
+
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+      - run: docker run --rm stratadb strata-chaos --seconds 10 --data /tmp/chaos
