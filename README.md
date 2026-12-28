@@ -23,7 +23,7 @@ others carry on.
 docker compose up --build
 ```
 
-Open <http://localhost:8080>. Put a key, kill the leader, and get the key back. A workload writes in
+Open <http://localhost:8090>. Put a key, kill the leader, and get the key back. A workload writes in
 the background and reads its own writes back, so a lost write would show up on the page.
 
 The same cluster from the command line:
@@ -35,7 +35,8 @@ docker compose exec stratadb strata cas city Oslo Bergen
 docker compose exec stratadb strata status
 ```
 
-Ctrl+C stops it. The data stays in a volume until `docker compose down -v`.
+Ctrl+C stops it. The data stays in a volume until `docker compose down -v`. If port 8090 is taken, set
+`STRATA_PORT` to another one before starting.
 
 ## Results
 
@@ -103,7 +104,7 @@ sudo apt install g++ cmake ninja-build libgtest-dev
 cmake -S . -B build -G Ninja && ninja -C build
 ctest --test-dir build --output-on-failure
 
-build/strata-demo                  # cluster and dashboard on port 8080
+build/strata-demo                  # cluster and dashboard on port 8090
 build/strata-chaos --seconds 30    # kill and partition a cluster, then check the history
 build/strata-cluster-bench         # the cluster table above
 ```

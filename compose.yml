@@ -4,7 +4,7 @@ services:
     image: stratadb
     init: true
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${STRATA_PORT:-8090}:8090"
     volumes:
       - data:/data
 

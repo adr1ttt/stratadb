@@ -10,7 +10,7 @@
 namespace {
 
 constexpr char kUsage[] =
-    "usage: strata-demo [--port 8080] [--bind 127.0.0.1] [--data ./data/demo]\n"
+    "usage: strata-demo [--port 8090] [--bind 127.0.0.1] [--data ./data/demo]\n"
     "                   [--nodes 3] [--base-port 7100] [--clients 8] [--rate 1000]\n"
     "\n"
     "Starts a cluster of separate processes, runs a self-checking workload against it and\n"
@@ -21,7 +21,7 @@ constexpr char kUsage[] =
 int main(int argc, char** argv) {
   using namespace strata;
   Flags flags(argc, argv, kUsage);
-  const auto port = static_cast<uint16_t>(flags.Int("port", 8080));
+  const auto port = static_cast<uint16_t>(flags.Int("port", 8090));
   const std::string bind = flags.Str("bind", "127.0.0.1");
   const int clients = static_cast<int>(flags.Int("clients", 8));
   const int rate = static_cast<int>(flags.Int("rate", 1000));

@@ -12,7 +12,7 @@ RUN mkdir /rocksdb && cd /rocksdb \
     -DWITH_TESTS=OFF -DWITH_BENCHMARK_TOOLS=OFF -DWITH_TOOLS=OFF -DWITH_CORE_TOOLS=OFF \
     -DWITH_LIBURING=OFF -DROCKSDB_BUILD_SHARED=OFF -DFAIL_ON_WARNINGS=OFF \
     -DCMAKE_INSTALL_PREFIX=/opt/rocksdb \
- && ninja -C build install \
+ && ninja -C build -j "$(( $(nproc) < 6 ? $(nproc) : 6 ))" install \
  && rm -rf /rocksdb
 WORKDIR /src
 COPY CMakeLists.txt ./
@@ -21,6 +21,6 @@ COPY dashboard ./dashboard
 COPY bench ./bench
 RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSTRATA_BUILD_TESTS=OFF \
     -DSTRATA_BUILD_BENCH=ON -DCMAKE_PREFIX_PATH=/opt/rocksdb \
- && ninja -C build
+ && ninja -C build -j "$(( $(nproc) < 6 ? $(nproc) : 6 ))"
 VOLUME /data
 ENTRYPOINT ["build/bench/storage_bench", "--dir", "/data"]

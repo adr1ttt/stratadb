@@ -102,7 +102,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 0 28px 48px; }
 .verdict b::before { content: "✓"; color: var(--good); font-size: 24px; margin-right: 8px; }
 .verdict.bad b::before { content: "✕"; color: var(--critical); }
 
-.nodes { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+.nodes { display: grid; grid-template-columns: repeat(auto-fit, minmax(272px, 1fr)); gap: 16px; }
 .node {
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
   padding: 18px 20px; display: flex; flex-direction: column; gap: 16px;
@@ -188,6 +188,9 @@ svg text { fill: var(--ink-2); font: 12px var(--sans); font-variant-numeric: tab
 .log li:first-child { border-top: 0; }
 .log time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
+@media (max-width: 1100px) and (min-width: 601px) {
+  .node-body { grid-template-columns: 34px 1fr; gap: 14px; }
+}
 @media (max-width: 1000px) {
   .lower { grid-template-columns: minmax(0, 1fr); }
 }

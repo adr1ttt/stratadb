@@ -76,7 +76,7 @@ function makeCard(id) {
   });
   const facts = {};
   const list = el('dl', { class: 'facts' });
-  for (const [key, label] of [['applied', 'Last entry applied'], ['behind', 'Behind the leader'], ['log', 'Entries kept in the log']]) {
+  for (const [key, label] of [['applied', 'Last entry applied'], ['behind', 'Behind the leader'], ['log', 'Entries in the log']]) {
     facts[key] = el('dd', {}, '–');
     list.append(el('dt', {}, label), facts[key]);
   }
