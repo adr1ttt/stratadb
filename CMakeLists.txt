@@ -38,9 +38,41 @@ target_include_directories(strata_storage PUBLIC src)
 target_link_libraries(strata_storage PUBLIC Threads::Threads)
 
 add_library(strata_raft STATIC
+  src/raft/log_store.cc
   src/raft/raft.cc
   src/raft/types.cc)
 target_link_libraries(strata_raft PUBLIC strata_storage)
+
+add_library(strata_net STATIC
+  src/client/client.cc
+  src/common/json.cc
+  src/net/http.cc
+  src/net/socket.cc)
+target_include_directories(strata_net PUBLIC src)
+target_link_libraries(strata_net PUBLIC Threads::Threads)
+
+add_library(strata_server STATIC
+  src/server/api.cc
+  src/server/node.cc
+  src/server/store.cc
+  src/server/transport.cc)
+target_link_libraries(strata_server PUBLIC strata_raft strata_net)
+
+add_executable(stratad src/server/main.cc)
+target_link_libraries(stratad PRIVATE strata_server)
+
+add_executable(strata src/tools/cli.cc)
+target_link_libraries(strata PRIVATE strata_net)
+
+add_library(strata_control STATIC src/control/cluster.cc)
+target_link_libraries(strata_control PUBLIC strata_net)
+
+add_library(strata_verify STATIC src/verify/linearizability.cc)
+target_include_directories(strata_verify PUBLIC src)
+
+add_executable(strata-chaos src/tools/chaos.cc)
+target_link_libraries(strata-chaos PRIVATE strata_control strata_verify)
+add_dependencies(strata-chaos stratad)
 
 if(STRATA_BUILD_TESTS)
   enable_testing()

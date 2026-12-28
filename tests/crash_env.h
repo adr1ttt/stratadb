@@ -4,6 +4,7 @@
 #include <memory>
 #include <mutex>
 #include <random>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -113,16 +114,20 @@ class CrashEnv final : public Env {
   Status List(const std::string& dir, std::vector<std::string>* names) override {
     std::lock_guard lock(mu_);
     if (crashed_) return Dead();
-    names->clear();
+    std::set<std::string> children;
     for (const auto& [path, inode] : live_) {
-      if (path.starts_with(dir + "/")) names->push_back(path.substr(dir.size() + 1));
+      if (!path.starts_with(dir + "/")) continue;
+      const std::string rest = path.substr(dir.size() + 1);
+      children.insert(rest.substr(0, rest.find('/')));
     }
+    names->assign(children.begin(), children.end());
     return Status::OK();
   }
 
   Status Remove(const std::string& path) override {
     std::lock_guard lock(mu_);
     if (!Step()) return Dead();
+    if (dirs_.erase(path) > 0) return Status::OK();
     if (!live_.contains(path)) return Status::NotFound(path);
     Record({DirOp::kUnlink, path, "", nullptr});
     return Status::OK();
@@ -143,12 +148,15 @@ class CrashEnv final : public Env {
     return Status::OK();
   }
 
-  Status SyncDir(const std::string&) override {
+  Status SyncDir(const std::string& dir) override {
     std::lock_guard lock(mu_);
     if (!Step()) return Dead();
     if (ignore_syncs_) return Status::OK();
-    pending_.clear();
-    durable_ = live_;
+    std::erase_if(pending_, [&](const DirOp& op) {
+      if (op.path.substr(0, op.path.rfind('/')) != dir) return false;
+      Apply(op, &durable_);
+      return true;
+    });
     return Status::OK();
   }
 
