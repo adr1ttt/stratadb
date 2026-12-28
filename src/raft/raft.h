@@ -23,6 +23,11 @@ class Log {
   uint64_t last_index() const { return base_index_ + entries_.size(); }
   uint64_t last_term() const { return entries_.empty() ? base_term_ : entries_.back().term; }
 
+  // Reconciles a log read from disk with the state machine read from disk. If the machine lost
+  // power between installing a snapshot and resetting its log, the log is either too short or
+  // holds entries the snapshot overruled; it is then replaced by an empty one.
+  void AlignWith(uint64_t applied_index, uint64_t applied_term);
+
   // nullopt when the index is compacted or not yet written.
   std::optional<uint64_t> TermAt(uint64_t index) const;
   const Entry& At(uint64_t index) const { return entries_[index - base_index_ - 1]; }

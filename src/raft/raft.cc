@@ -13,6 +13,10 @@ Log::Log(uint64_t base_index, uint64_t base_term, std::vector<Entry> entries)
       base_term_(base_term),
       entries_(std::make_move_iterator(entries.begin()), std::make_move_iterator(entries.end())) {}
 
+void Log::AlignWith(uint64_t applied_index, uint64_t applied_term) {
+  if (TermAt(applied_index) != applied_term) Reset(applied_index, applied_term);
+}
+
 std::optional<uint64_t> Log::TermAt(uint64_t index) const {
   if (index == base_index_) return base_term_;
   if (index < base_index_ || index > last_index()) return std::nullopt;
@@ -483,6 +487,7 @@ void Raft::Restore(uint64_t index, uint64_t term, NodeId leader) {
     // Our log already agrees with the snapshot. The entries after it may have been acknowledged
     // and counted towards a commit, so they have to stay.
     log_.CompactTo(index);
+    stable_ = std::max(stable_, index);
   } else {
     log_.Reset(index, term);
     stable_ = index;

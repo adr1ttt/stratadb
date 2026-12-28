@@ -133,6 +133,26 @@ class Cluster {
     return true;
   }
 
+  std::string Describe() {
+    std::string out;
+    for (NodeId id : ids_) {
+      Node& n = nodes_[id];
+      out += "node " + std::to_string(id);
+      if (n.raft) {
+        out += std::string(" ") + RoleName(n.raft->role()) + " term " +
+               std::to_string(n.raft->term()) + " commit " + std::to_string(n.raft->commit()) +
+               " log " + std::to_string(n.raft->log().base_index()) + ".." +
+               std::to_string(n.raft->log().last_index());
+        for (const auto& [peer, p] : n.raft->progress()) {
+          out += " [" + std::to_string(peer) + ": state " + std::to_string(int(p.state)) +
+                 " match " + std::to_string(p.match) + " next " + std::to_string(p.next) + "]";
+        }
+      }
+      out += " applied " + std::to_string(n.applied.size()) + "\n";
+    }
+    return out;
+  }
+
   size_t chosen() const { return chosen_.size(); }
 
   std::string error;
@@ -178,15 +198,14 @@ class Cluster {
     c.seed = rng_();
     c.max_append_bytes = 200;
     c.max_inflight_appends = 4;
-    // A snapshot may have replaced the state machine just before a crash, leaving it ahead of
-    // the log on disk.
-    if (n.applied.size() > n.base_index + n.log.size()) {
-      n.base_index = n.applied.size();
-      n.base_term = n.applied.back().term;
+    Log log(n.base_index, n.base_term, n.log);
+    if (!n.applied.empty()) log.AlignWith(n.applied.size(), n.applied.back().term);
+    if (log.base_index() != n.base_index) {
+      n.base_index = log.base_index();
+      n.base_term = log.base_term();
       n.log.clear();
     }
-    n.raft = std::make_unique<Raft>(c, n.hard_state, Log(n.base_index, n.base_term, n.log),
-                                    n.applied.size());
+    n.raft = std::make_unique<Raft>(c, n.hard_state, std::move(log), n.applied.size());
     n.waiting_reads.clear();
   }
 
@@ -421,6 +440,18 @@ TEST(Raft, SnapshotKeepsAcknowledgedEntriesAfterIt) {
   EXPECT_EQ(raft.log().last_term(), 2u);
 }
 
+TEST(Raft, LogOverruledBySnapshotIsDiscardedOnRestart) {
+  const std::vector<Entry> entries = {{1, 1, "a"}, {2, 1, "b"}, {3, 1, "c"}};
+  Log agrees(0, 0, entries);
+  agrees.AlignWith(2, 1);
+  EXPECT_EQ(agrees.last_index(), 3u);
+  Log overruled(0, 0, entries);
+  overruled.AlignWith(2, 5);
+  EXPECT_EQ(overruled.base_index(), 2u);
+  EXPECT_EQ(overruled.last_index(), 2u);
+  EXPECT_EQ(overruled.last_term(), 5u);
+}
+
 // Splits the seeds into shards so that ctest can run them in parallel.
 class Chaos : public ::testing::TestWithParam<int> {};
 
@@ -454,7 +485,7 @@ TEST_P(Chaos, SafetyHoldsAndClusterRecovers) {
     }
     c.Run(30);
     ASSERT_GT(c.chosen(), before) << "no progress after healing, seed " << seed;
-    ASSERT_TRUE(c.Converged()) << "seed " << seed;
+    ASSERT_TRUE(c.Converged()) << "seed " << seed << "\n" << c.Describe();
     crashes += c.crashes;
     elections += c.elections;
     snapshots += c.snapshots;
